@@ -1,0 +1,8 @@
+torch
+transformers
+pandas
+pdfplumber
+pytesseract
+Pillow
+PyPDF2
+scikit-learn
