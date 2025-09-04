@@ -80,7 +80,7 @@ def summarize_rent_agreement(document_text: str, file_name: str = "Unknown File"
 
     # --- Rent ---
     rent_match = re.search(
-    r"(Rs\.?\s*[\d,]+\s*\(Rupees.*?Thousand.*?\)|sum\s*of\s*Rs\.?\s*[\d,]+)", text, re.IGNORECASE)
+    r"(Rs\.?\s*[\d,]+\s*\(Rupees.*?Thousand.*?\)|sum\s*of\s*Rs\.?\s*[\d,]+|rate\s*of\s*Rs\.?\s*[\d,])", text, re.IGNORECASE)
     if rent_match:
         summary["monthly_rent"] = rent_match.group(0)
 

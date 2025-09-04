@@ -1,7 +1,7 @@
 import torch
 import pandas as pd
 from pdf_to_text import extract_text_from_pdf
-from summarize import summarize_rent_agreement
+from summarize1 import summarize_rent_agreement   # ✅ use new generalized summarizer
 from sklearn.metrics.pairwise import cosine_similarity
 from sklearn.feature_extraction.text import TfidfVectorizer
 
@@ -47,10 +47,7 @@ def top_law_matches(text, dataset, embeddings=None, top_n=5):
     text_lower = text.lower()
     
     if embeddings is not None and isinstance(embeddings, torch.Tensor):
-        # Compute cosine similarity with law embeddings
-        # embeddings shape: (num_laws, embedding_dim)
-        # Example: assume we have TF-IDF features or precomputed BERT embeddings
-        # Here we simulate TF-IDF for demonstration
+        # Example: assume we have TF-IDF for now (replace with actual embeddings later)
         vectorizer = TfidfVectorizer()
         tfidf_matrix = vectorizer.fit_transform(dataset['law'].astype(str))
         text_vec = vectorizer.transform([text_lower])
@@ -71,29 +68,29 @@ def top_law_matches(text, dataset, embeddings=None, top_n=5):
         # Fallback: exact matches
         exact_matches = match_laws_in_text(text, dataset)
         for m in exact_matches:
-            m["score"] = 1.0  # assign dummy score for display
-        return exact_matches[:top_n]  # limit to top 5 if many
+            m["score"] = 1.0  # assign dummy score
+        return exact_matches[:top_n]
 
 # ----------------------------
 # Main
 # ----------------------------
 if __name__ == "__main__":
-    pdf_path = "Agreement.pdf"
+    pdf_path = "Rent_Agreement.pdf"
     text = extract_text_from_pdf(pdf_path)
 
-    # Summarize
-    summary = summarize_rent_agreement(text, file_name="Agreement.pdf")
+    # ✅ General Summarization
+    summary = summarize_rent_agreement(text, file_name="Rent_Agreement.pdf")
 
-    print("\n--- Rent Agreement Summary ---")
+    print("\n--- Document Summary ---")
     print(f"File: {summary['file_info']['name']}")
     print(f"Date: {summary['date_of_document']}")
     print(f"Type: {summary['file_info']['type']}")
-    print(f"Licensor: {summary['parties']['licensor']}")
-    print(f"Tenant: {summary['parties']['tenant']}")
-    print(f"Premises: {summary['premises']}")
-    print(f"Deposit: {summary['deposit_amount']}")
-    print(f"Monthly Rent: {summary['monthly_rent']}")
-    print(f"Duration: {summary['duration']}")
+    print(f"Parties: {', '.join(summary.get('parties', [])) or 'Not Found'}")
+
+    # Print dynamic fields (depends on type)
+    for key, value in summary.items():
+        if key not in ["file_info", "date_of_document", "parties", "risk_assessment", "key_terms"]:
+            print(f"{key.replace('_',' ').title()}: {value}")
 
     print("\n--- Risks ---")
     for key, value in summary["risk_assessment"].items():
